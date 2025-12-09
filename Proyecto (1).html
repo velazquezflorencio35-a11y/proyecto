@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empresa Los Cachorros - Sistema de Reportes</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        h1 {
+            color: #6c757d;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .company-name {
+            font-size: 3rem;
+            color: #ff9aa2;
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .download-btn {
+            background-color: #a0ced9;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            font-weight: 600;
+            margin: 5px;
+        }
+        
+        .download-btn:hover {
+            background-color: #8bc2d0;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .download-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Botón Cerrar Sesión - POSICIÓN FIJA */
+        .logout-btn {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+            font-weight: 600;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.6);
+            background: linear-gradient(135deg, #ff5252 0%, #ff0000 100%);
+        }
+        
+        .logout-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .tables-section {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .table-section {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        
+        .table-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-header {
+            padding: 25px;
+            margin: 0;
+            font-size: 1.8rem;
+            text-align: center;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .section-header:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .control-btn {
+            background-color: #ff9aa2;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .control-btn:hover {
+            background-color: #ff7b86;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .remove-btn {
+            background-color: #ff6b6b;
+        }
+        
+        .remove-btn:hover {
+            background-color: #ff5252;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+        
+        th, td {
+            padding: 18px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            font-weight: 700;
+            font-size: 1.05rem;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        /* Colores pasteles para las tablas */
+        .sales-section .section-header {
+            background-color: #b5ead7;
+            color: #2c5530;
+        }
+        
+        .sales-section th {
+            background-color: #e2f0cb;
+            color: #2c5530;
+        }
+        
+        .sales-section tr:nth-child(even) {
+            background-color: #f0f9eb;
+        }
+        
+        .sales-section tr:hover {
+            background-color: #d4edda;
+        }
+        
+        .costs-section .section-header {
+            background-color: #ffdac1;
+            color: #8b4513;
+        }
+        
+        .costs-section th {
+            background-color: #ffe5d9;
+            color: #8b4513;
+        }
+        
+        .costs-section tr:nth-child(even) {
+            background-color: #fff5ee;
+        }
+        
+        .costs-section tr:hover {
+            background-color: #ffebcd;
+        }
+        
+        .other-section .section-header {
+            background-color: #c7ceea;
+            color: #1e3a5f;
+        }
+        
+        .other-section th {
+            background-color: #d8e2ff;
+            color: #1e3a5f;
+        }
+        
+        .other-section tr:nth-child(even) {
+            background-color: #e8edff;
+        }
+        
+        .other-section tr:hover {
+            background-color: #d0d9ff;
+        }
+        
+        .production-section .section-header {
+            background-color: #e0bbe4;
+            color: #4a235a;
+        }
+        
+        .production-section th {
+            background-color: #f2d7f2;
+            color: #4a235a;
+        }
+        
+        .production-section tr:nth-child(even) {
+            background-color: #f9f0fa;
+        }
+        
+        .production-section tr:hover {
+            background-color: #ecd9ec;
+        }
+        
+        .empty-row {
+            height: 50px;
+        }
+        
+        .empty-row td {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 25px;
+            color: #6c757d;
+            font-size: 0.95rem;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+        
+        .editable {
+            cursor: pointer;
+            transition: background-color 0.2s;
+            position: relative;
+        }
+        
+        .editable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .editable:hover::after {
+            content: "✎";
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .editing {
+            background-color: #fffacd;
+            border: 1px solid #ffd700;
+        }
+        
+        .currency {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+        
+        .percentage {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #6c757d;
+        }
+        
+        .trend-up {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .trend-down {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .trend-neutral {
+            color: #6c757d;
+            font-weight: bold;
+        }
+        
+        .alert {
+            padding: 12px 20px;
+            margin: 15px 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .global-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .global-btn {
+            background-color: #a0ced9;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            font-weight: 600;
+        }
+        
+        .global-btn:hover {
+            background-color: #8bc2d0;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .print-version .controls,
+        .print-version .global-controls,
+        .print-version .download-btn {
+            display: none !important;
+        }
+        
+        .print-version .editable:hover::after {
+            display: none;
+        }
+
+        .calculated {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            text-align: right;
+            cursor: default;
+        }
+
+        .formula-cell {
+            font-weight: bold;
+            background-color: #e9ecef;
+        }
+
+        .non-editable {
+            cursor: default;
+            background-color: #f8f9fa;
+        }
+
+        .non-editable:hover {
+            background-color: #f8f9fa;
+        }
+
+        .non-editable:hover::after {
+            display: none;
+        }
+
+        .session-notification {
+            position: fixed;
+            top: 90px;
+            right: 30px;
+            background: #4ecdc4;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            font-weight: 600;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .tables-section {
+                gap: 30px;
+            }
+            
+            .section-header {
+                font-size: 1.5rem;
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+                padding: 15px;
+            }
+            
+            .control-btn {
+                width: 80%;
+                max-width: 250px;
+            }
+            
+            th, td {
+                padding: 12px 10px;
+                font-size: 0.9rem;
+            }
+            
+            .company-name {
+                font-size: 2.5rem;
+            }
+
+            .logout-btn {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 10px auto;
+                display: block;
+                width: 200px;
+            }
+
+            .session-notification {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 10px auto;
+                width: 90%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .company-name {
+                font-size: 2rem;
+            }
+            
+            th, td {
+                padding: 10px 8px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón Cerrar Sesión - POSICIÓN FIJA -->
+    <button class="logout-btn" id="logoutBtn">
+        <span>🚪</span>
+        Cerrar Sesión
+    </button>
+
+    <!-- Notificación de sesión -->
+    <div class="session-notification" id="sessionNotification">
+        Sesión iniciada correctamente
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 class="editable">Reportes de Gestión</h1>
+            <div class="company-name editable">Empresa Los Cachorros</div>
+            <button class="download-btn" id="downloadBtn">Descargar Reporte</button>
+            <button class="download-btn" id="clearStorageBtn">Limpiar Datos</button>
+        </header>
+        
+        <div id="alertContainer"></div>
+        
+        <div class="global-controls">
+            <button class="global-btn" id="addTableBtn">Agregar Nueva Tabla</button>
+            <button class="global-btn remove-btn" id="removeTableBtn">Quitar Última Tabla</button>
+        </div>
+        
+        <div class="tables-section" id="tablesContainer">
+            <!-- Sección de Ventas Proyectadas -->
+            <div class="table-section sales-section" data-table-number="1">
+                <h2 class="section-header editable">Tabla 1: Ventas Proyectadas</h2>
+                
+                <div class="controls">
+                    <!-- Se eliminaron los botones de agregar/quitar filas -->
+                </div>
+                
+                <table id="projectedSalesTable">
+                    <thead>
+                        <tr>
+                            <th class="editable">Producto</th>
+                            <th class="editable">Cantidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-product-row="1">
+                            <td class="editable product-name" data-row-id="1">Camas chicas</td>
+                            <td class="editable">3185</td>
+                        </tr>
+                        <tr data-product-row="2">
+                            <td class="editable product-name" data-row-id="2">Camas medianas</td>
+                            <td class="editable">3280</td>
+                        </tr>
+                        <tr data-product-row="3">
+                            <td class="editable product-name" data-row-id="3">Camas grandes</td>
+                            <td class="editable">1100</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección de Distribución de Ventas -->
+            <div class="table-section costs-section" data-table-number="2">
+                <h2 class="section-header editable">Tabla 2: Distribución de Ventas</h2>
+                
+                <div class="controls">
+                    <!-- Se eliminaron los botones de agregar/quitar filas -->
+                </div>
+                
+                <table id="distributionTable">
+                    <thead>
+                        <tr>
+                            <th class="editable">Trimestre</th>
+                            <th class="editable">Porcentaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="editable">Uno</td>
+                            <td class="editable percentage">18%</td>
+                        </tr>
+                        <tr>
+                            <td class="editable">Dos</td>
+                            <td class="editable percentage">17%</td>
+                        </tr>
+                        <tr>
+                            <td class="editable">Tres</td>
+                            <td class="editable percentage">20%</td>
+                        </tr>
+                        <tr>
+                            <td class="editable">Cuatro</td>
+                            <td class="editable percentage">15%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección de Presupuesto de Ventas -->
+            <div class="table-section other-section" data-table-number="3">
+                <h2 class="section-header editable">Tabla 3: Presupuesto de Ventas</h2>
+                
+                <div class="controls">
+                    <!-- Se eliminaron los botones de agregar/quitar filas -->
+                </div>
+                
+                <table id="budgetTable">
+                    <thead>
+                        <tr>
+                            <th class="editable">Producto</th>
+                            <th class="editable">Trimestre 1</th>
+                            <th class="editable">Trimestre 2</th>
+                            <th class="editable">Trimestre 3</th>
+                            <th class="editable">Trimestre 4</th>
+                            <th class="editable">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-product-row="1">
+                            <td class="editable product-name" data-row-id="1">Camas chicas</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                        </tr>
+                        <tr data-product-row="2">
+                            <td class="editable product-name" data-row-id="2">Camas medianas</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                        </tr>
+                        <tr data-product-row="3">
+                            <td class="editable product-name" data-row-id="3">Camas grandes</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                            <td class="currency non-editable">$0,00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección de Niveles de Inventario -->
+            <div class="table-section other-section" data-table-number="4">
+                <h2 class="section-header editable">Tabla 4: Niveles de Inventario</h2>
+                
+                <div class="controls">
+                    <!-- Se eliminaron los botones de agregar/quitar filas -->
+                </div>
+                
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th class="editable">Producto</th>
+                            <th class="editable">Inventario Inicial</th>
+                            <th class="editable">Inventario Final</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr data-product-row="1">
+                            <td class="editable product-name" data-row-id="1">Camas chicas</td>
+                            <td class="editable">800</td>
+                            <td class="editable">800</td>
+                        </tr>
+                        <tr data-product-row="2">
+                            <td class="editable product-name" data-row-id="2">Camas medianas</td>
+                            <td class="editable">550</td>
+                            <td class="editable">750</td>
+                        </tr>
+                        <tr data-product-row="3">
+                            <td class="editable product-name" data-row-id="3">Camas grandes</td>
+                            <td class="editable">200</td>
+                            <td class="editable">350</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección de Presupuesto de Producción para Camas Chicas -->
+            <div class="table-section production-section" data-table-number="5">
+                <h2 class="section-header editable">Tabla 5: Presupuesto de Producción - Camas Chicas</h2>
+                
+                <div class="controls">
+                    <!-- Se eliminaron los botones de limpiar datos y calcular producción -->
+                </div>
+                
+                <table id="productionBudgetTable1">
+                    <thead>
+                        <tr>
+                            <th class="editable">Fórmulas</th>
+                            <th class="editable">1° Trimestre</th>
+                            <th class="editable">2° Trimestre</th>
+                            <th class="editable">3° Trimestre</th>
+                            <th class="editable">4° Trimestre</th>
+                            <th class="editable">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Fila de Ventas Propuestas -->
+                        <tr>
+                            <td class="formula-cell">Ventas Propuestas</td>
+                            <td class="editable">573.3</td>
+                            <td class="editable">557.6</td>
+                            <td class="editable">656</td>
+                            <td class="editable">492</td>
+                            <td class="calculated non-editable">2278.9</td>
+                        </tr>
+                        
+                        <!-- Fila de Inventario Final -->
+                        <tr>
+                            <td class="formula-cell">(+) Inventario Final</td>
+                            <td class="editable">200</td>
+                            <td class="editable">188</td>
+                            <td class="editable">175</td>
+                            <td class="editable">350</td>
+                            <td class="calculated non-editable">913</td>
+                        </tr>
+                        
+                        <!-- Fila de Necesidades de Producción -->
+                        <tr>
+                            <td class="formula-cell">(=) Necesidades de Producción</td>
+                            <td class="calculated non-editable">773.3</td>
+                            <td class="calculated non-editable">745.6</td>
+                            <td class="calculated non-editable">831</td>
+                            <td class="calculated non-editable">842</td>
+                            <td class="calculated non-editable">3191.9</td>
+                        </tr>
+                        
+                        <!-- Fila de Inventario Inicial -->
+                        <tr>
+                            <td class="formula-cell">(-) Inventario Inicial</td>
+                            <td class="editable">200</td>
+                            <td class="editable">200</td>
+                            <td class="editable">188</td>
+                            <td class="editable">175</td>
+                            <td class="calculated non-editable">763</td>
+                        </tr>
+                        
+                        <!-- Fila de Producción Requerida -->
+                        <tr>
+                            <td class="formula-cell">(=) Producción Requerida</td>
+                            <td class="calculated non-editable">573.3</td>
+                            <td class="calculated non-editable">545.6</td>
+                            <td class="calculated non-editable">643</td>
+                            <td class="calculated non-editable">667</td>
+                            <td class="calculated non-editable">2428.9</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección de Presupuesto de Producción para Camas Medianas -->
+            <div class="table-section production-section" data-table-number="6">
+                <h2 class="section-header editable">Tabla 6: Presupuesto de Producción - Camas Medianas</h2>
+                
+                <div class="controls">
+                    <!-- Se eliminaron los botones de limpiar datos y calcular producción -->
+                </div>
+                
+                <table id="productionBudgetTable2">
+                    <thead>
+                        <tr>
+                            <th class="editable">Fórmulas</th>
+                            <th class="editable">1° Trimestre</th>
+                            <th class="editable">2° Trimestre</th>
+                            <th class="editable">3° Trimestre</th>
+                            <th class="editable">4° Trimestre</th>
+                            <th class="editable">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Fila de Ventas Propuestas -->
+                        <tr>
+                            <td class="formula-cell">Ventas Propuestas</td>
+                            <td class="editable">590.4</td>
+                            <td class="editable">557.6</td>
+                            <td class="editable">656</td>
+                            <td class="editable">492</td>
+                            <td class="calculated non-editable">2295.6</td>
+                        </tr>
+                        
+                        <!-- Fila de Inventario Final -->
+                        <tr>
+                            <td class="formula-cell">(+) Inventario Final</td>
+                            <td class="editable">188</td>
+                            <td class="editable">175</td>
+                            <td class="editable">164</td>
+                            <td class="editable">350</td>
+                            <td class="calculated non-editable">877</td>
+                        </tr>
+                        
+                        <!-- Fila de Necesidades de Producción -->
+                        <tr>
+                            <td class="formula-cell">(=) Necesidades de Producción</td>
+                            <td class="calculated non-editable">778.4</td>
+                            <td class="calculated non-editable">732.6</td>
+                            <td class="calculated non-editable">820</td>
+                            <td class="calculated non-editable">842</td>
+                            <td class="calculated non-editable">3172.6</td>
+                        </tr>
+                        
+                        <!-- Fila de Inventario Inicial -->
+                        <tr>
+                            <td class="formula-cell">(-) Inventario Inicial</td>
+                            <td class="editable">188</td>
+                            <td class="editable">188</td>
+                            <td class="editable">175</td>
+                            <td class="editable">164</td>
+                            <td class="calculated non-editable">715</td>
+                        </tr>
+                        
+                        <!-- Fila de Producción Requerida -->
+                        <tr>
+                            <td class="formula-cell">(=) Producción Requerida</td>
+                            <td class="calculated non-editable">590.4</td>
+                            <td class="calculated non-editable">544.6</td>
+                            <td class="calculated non-editable">645</td>
+                            <td class="calculated non-editable">678</td>
+                            <td class="calculated non-editable">2457.6</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Sección de Presupuesto de Producción para Camas Grandes -->
+            <div class="table-section production-section" data-table-number="7">
+                <h2 class="section-header editable">Tabla 7: Presupuesto de Producción - Camas Grandes</h2>
+                
+                <div class="controls">
+                    <!-- Se eliminaron los botones de limpiar datos y calcular producción -->
+                </div>
+                
+                <table id="productionBudgetTable3">
+                    <thead>
+                        <tr>
+                            <th class="editable">Fórmulas</th>
+                            <th class="editable">1° Trimestre</th>
+                            <th class="editable">2° Trimestre</th>
+                            <th class="editable">3° Trimestre</th>
+                            <th class="editable">4° Trimestre</th>
+                            <th class="editable">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Fila de Ventas Propuestas -->
+                        <tr>
+                            <td class="formula-cell">Ventas Propuestas</td>
+                            <td class="editable">198</td>
+                            <td class="editable">187</td>
+                            <td class="editable">220</td>
+                            <td class="editable">165</td>
+                            <td class="calculated non-editable">770</td>
+                        </tr>
+                        
+                        <!-- Fila de Inventario Final -->
+                        <tr>
+                            <td class="formula-cell">(+) Inventario Final</td>
+                            <td class="editable">70</td>
+                            <td class="editable">66</td>
+                            <td class="editable">62</td>
+                            <td class="editable">125</td>
+                            <td class="calculated non-editable">323</td>
+                        </tr>
+                        
+                        <!-- Fila de Necesidades de Producción -->
+                        <tr>
+                            <td class="formula-cell">(=) Necesidades de Producción</td>
+                            <td class="calculated non-editable">268</td>
+                            <td class="calculated non-editable">253</td>
+                            <td class="calculated non-editable">282</td>
+                            <td class="calculated non-editable">290</td>
+                            <td class="calculated non-editable">1093</td>
+                        </tr>
+                        
+                        <!-- Fila de Inventario Inicial -->
+                        <tr>
+                            <td class="formula-cell">(-) Inventario Inicial</td>
+                            <td class="editable">70</td>
+                            <td class="editable">70</td>
+                            <td class="editable">66</td>
+                            <td class="editable">62</td>
+                            <td class="calculated non-editable">268</td>
+                        </tr>
+                        
+                        <!-- Fila de Producción Requerida -->
+                        <tr>
+                            <td class="formula-cell">(=) Producción Requerida</td>
+                            <td class="calculated non-editable">198</td>
+                            <td class="calculated non-editable">183</td>
+                            <td class="calculated non-editable">216</td>
+                            <td class="calculated non-editable">228</td>
+                            <td class="calculated non-editable">825</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <footer class="editable">
+            <p>Empresa Los Cachorros ; 2025 - AQUI ESTAMOS PARA CUALQUIER COSA</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variables globales
+        let editingCell = null;
+        let tableCounter = 7;
+        
+        // Función para mostrar alertas
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+        
+        // Función para cerrar sesión
+        function logout() {
+            if (confirm('¿Estás seguro de que quieres cerrar sesión?\nSerás redirigido a la página de inicio.')) {
+                // Mostrar mensaje de despedida
+                showAlert('Cerrando sesión... Hasta pronto! 👋');
+                
+                // Eliminar sesión actual
+                localStorage.removeItem('usuarioActual');
+                
+                // Redirigir a la portada después de un breve delay
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+            }
+        }
+
+        // Función para mostrar notificación de sesión
+        function showSessionNotification() {
+            const usuarioActual = JSON.parse(localStorage.getItem('usuarioActual'));
+            if (usuarioActual) {
+                const notification = document.getElementById('sessionNotification');
+                notification.style.display = 'block';
+                notification.textContent = `¡Bienvenido ${usuarioActual.email}! 🎉`;
+                
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        // Función para verificar si hay sesión activa
+        function checkSession() {
+            const usuarioActual = localStorage.getItem('usuarioActual');
+            if (!usuarioActual) {
+                // Si no hay sesión, redirigir al login
+                showAlert('Debes iniciar sesión primero', 'error');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+                return false;
+            }
+            return true;
+        }
+        
+        // Función para guardar datos en localStorage
+        function saveDataToLocalStorage() {
+            const tablesContainer = document.getElementById('tablesContainer');
+            const tablesData = {};
+            
+            tablesContainer.querySelectorAll('.table-section').forEach(section => {
+                const table = section.querySelector('table');
+                const tableId = table.id;
+                const tableData = {
+                    header: section.querySelector('.section-header').textContent,
+                    rows: []
+                };
+                
+                table.querySelectorAll('tbody tr').forEach(row => {
+                    const rowData = [];
+                    row.querySelectorAll('td').forEach(cell => {
+                        rowData.push(cell.textContent);
+                    });
+                    tableData.rows.push(rowData);
+                });
+                
+                tablesData[tableId] = tableData;
+            });
+            
+            localStorage.setItem('empresaLosCachorrosTables', JSON.stringify(tablesData));
+        }
+        
+        // Función para cargar datos desde localStorage
+        function loadDataFromLocalStorage() {
+            const savedData = localStorage.getItem('empresaLosCachorrosTables');
+            if (savedData) {
+                const tablesData = JSON.parse(savedData);
+                
+                Object.keys(tablesData).forEach(tableId => {
+                    const table = document.getElementById(tableId);
+                    if (table) {
+                        const tableData = tablesData[tableId];
+                        
+                        const sectionHeader = table.closest('.table-section').querySelector('.section-header');
+                        sectionHeader.textContent = tableData.header;
+                        
+                        const tbody = table.querySelector('tbody');
+                        tbody.innerHTML = '';
+                        
+                        tableData.rows.forEach((rowData, rowIndex) => {
+                            const newRow = document.createElement('tr');
+                            
+                            if (tableId === 'projectedSalesTable' || tableId === 'budgetTable' || tableId === 'inventoryTable') {
+                                newRow.setAttribute('data-product-row', rowIndex + 1);
+                            }
+                            
+                            rowData.forEach((cellData, index) => {
+                                const cell = document.createElement('td');
+                                const headerCells = table.querySelectorAll('thead th');
+                                const headerText = headerCells[index].textContent;
+                                
+                                if (headerText.includes('%') || headerCells[index].classList.contains('percentage-header')) {
+                                    cell.className = 'percentage editable';
+                                } else if (headerText.includes('$') || cellData.includes('$')) {
+                                    cell.className = 'currency non-editable';
+                                } else if (headerText.includes('Fórmulas')) {
+                                    cell.className = 'formula-cell';
+                                } else if (headerText.includes('Cantidad') || headerText.includes('Inventario') || 
+                                           headerText.includes('Ventas') || headerText.includes('Producción')) {
+                                    if (headerText.includes('Total') || headerText.includes('Necesidades') || 
+                                        headerText.includes('Requerida') || cellData.includes('$')) {
+                                        cell.className = 'calculated non-editable';
+                                    } else {
+                                        cell.className = 'editable';
+                                    }
+                                } else if (index === 0 && (tableId === 'projectedSalesTable' || tableId === 'budgetTable' || tableId === 'inventoryTable')) {
+                                    cell.className = 'editable product-name';
+                                    cell.setAttribute('data-row-id', rowIndex + 1);
+                                } else {
+                                    cell.className = 'editable';
+                                }
+                                
+                                cell.textContent = cellData;
+                                if (cell.className.includes('editable')) {
+                                    cell.addEventListener('click', handleCellClick);
+                                }
+                                newRow.appendChild(cell);
+                            });
+                            
+                            tbody.appendChild(newRow);
+                        });
+                    }
+                });
+                
+                calculateBudget();
+                calculateAllProductionBudgets();
+                
+                showAlert('Datos cargados correctamente');
+            }
+        }
+        
+        // Función para limpiar localStorage
+        function clearLocalStorage() {
+            if (confirm('¿Estás seguro de que quieres limpiar todos los datos?\nEsta acción no se puede deshacer.')) {
+                localStorage.removeItem('empresaLosCachorrosTables');
+                location.reload();
+            }
+        }
+        
+        // Función para actualizar nombre de producto específico por fila
+        function updateProductNameByRow(rowId, newName) {
+            const productRows = document.querySelectorAll(`[data-product-row="${rowId}"]`);
+            
+            productRows.forEach(row => {
+                const productNameCell = row.querySelector('td.product-name');
+                if (productNameCell) {
+                    productNameCell.textContent = newName;
+                }
+            });
+            
+            showAlert(`Nombre de producto actualizado en fila ${rowId}`);
+            saveDataToLocalStorage();
+        }
+        
+        // Función para calcular el presupuesto de producción para una tabla específica
+        function calculateProductionBudget(tableId) {
+            const productionTable = document.getElementById(tableId);
+            const tbody = productionTable.querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+            
+            const ventasPropuestas = [];
+            const inventarioFinal = [];
+            const inventarioInicial = [];
+            
+            rows[0].querySelectorAll('td').forEach((cell, index) => {
+                if (index > 0) {
+                    ventasPropuestas.push(parseFloat(cell.textContent) || 0);
+                }
+            });
+            
+            rows[1].querySelectorAll('td').forEach((cell, index) => {
+                if (index > 0) {
+                    inventarioFinal.push(parseFloat(cell.textContent) || 0);
+                }
+            });
+            
+            rows[3].querySelectorAll('td').forEach((cell, index) => {
+                if (index > 0) {
+                    inventarioInicial.push(parseFloat(cell.textContent) || 0);
+                }
+            });
+            
+            const necesidadesProduccion = [];
+            for (let i = 0; i < 5; i++) {
+                necesidadesProduccion.push(ventasPropuestas[i] + inventarioFinal[i]);
+            }
+            
+            const produccionRequerida = [];
+            for (let i = 0; i < 5; i++) {
+                produccionRequerida.push(necesidadesProduccion[i] - inventarioInicial[i]);
+            }
+            
+            const necesidadesCells = rows[2].querySelectorAll('td');
+            necesidadesCells.forEach((cell, index) => {
+                if (index > 0) {
+                    cell.textContent = necesidadesProduccion[index-1].toFixed(1);
+                    cell.className = 'calculated non-editable';
+                }
+            });
+            
+            const produccionCells = rows[4].querySelectorAll('td');
+            produccionCells.forEach((cell, index) => {
+                if (index > 0) {
+                    cell.textContent = produccionRequerida[index-1].toFixed(1);
+                    cell.className = 'calculated non-editable';
+                }
+            });
+            
+            updateTotals(rows[0], ventasPropuestas);
+            updateTotals(rows[1], inventarioFinal);
+            updateTotals(rows[3], inventarioInicial);
+            
+            saveDataToLocalStorage();
+        }
+        
+        // Función para actualizar los totales de una fila
+        function updateTotals(row, values) {
+            const totalCell = row.querySelector('td:last-child');
+            const total = values.reduce((sum, value) => sum + value, 0);
+            totalCell.textContent = total.toFixed(1);
+            totalCell.className = 'calculated non-editable';
+        }
+        
+        // Función para calcular todas las tablas de producción
+        function calculateAllProductionBudgets() {
+            calculateProductionBudget('productionBudgetTable1');
+            calculateProductionBudget('productionBudgetTable2');
+            calculateProductionBudget('productionBudgetTable3');
+        }
+        
+        // Función para actualizar la numeración de todas las tablas
+        function updateTableNumbers() {
+            const tableSections = document.querySelectorAll('.table-section');
+            tableSections.forEach((section, index) => {
+                const tableNumber = index + 1;
+                section.setAttribute('data-table-number', tableNumber);
+                
+                const header = section.querySelector('.section-header');
+                const currentText = header.textContent;
+                const newText = currentText.replace(/Tabla \d+: /, `Tabla ${tableNumber}: `);
+                header.textContent = newText;
+            });
+            
+            tableCounter = tableSections.length;
+            saveDataToLocalStorage();
+        }
+        
+        // Función para calcular el presupuesto de ventas
+        function calculateBudget() {
+            const projectedSalesTable = document.getElementById('projectedSalesTable');
+            const distributionTable = document.getElementById('distributionTable');
+            const budgetTable = document.getElementById('budgetTable');
+            
+            const percentages = {};
+            distributionTable.querySelectorAll('tbody tr').forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const quarter = cells[0].textContent;
+                const percentageText = cells[1].textContent;
+                const percentage = parseFloat(percentageText.replace('%', ''));
+                
+                if (!isNaN(percentage)) {
+                    percentages[quarter] = percentage / 100;
+                }
+            });
+            
+            projectedSalesTable.querySelectorAll('tbody tr').forEach((row, index) => {
+                const budgetRow = budgetTable.querySelectorAll('tbody tr')[index];
+                if (!budgetRow) return;
+                
+                const productName = row.querySelector('td:first-child').textContent;
+                const projectedSalesText = row.querySelector('td:nth-child(2)').textContent;
+                const projectedSales = parseFloat(projectedSalesText);
+                
+                if (!isNaN(projectedSales)) {
+                    let total = 0;
+                    
+                    const budgetCells = budgetRow.querySelectorAll('td');
+                    for (let i = 1; i <= 4; i++) {
+                        const quarterName = getQuarterName(i);
+                        const percentage = percentages[quarterName] || 0;
+                        const budgetValue = projectedSales * percentage;
+                        
+                        budgetCells[i].textContent = formatCurrency(budgetValue);
+                        total += budgetValue;
+                    }
+                    
+                    budgetCells[5].textContent = formatCurrency(total);
+                }
+            });
+            
+            updateProductionSales();
+            saveDataToLocalStorage();
+        }
+        
+        // Función para actualizar las ventas propuestas en las tablas de producción
+        function updateProductionSales() {
+            const budgetTable = document.getElementById('budgetTable');
+            const productionTables = [
+                'productionBudgetTable1',
+                'productionBudgetTable2',
+                'productionBudgetTable3'
+            ];
+            
+            const productRows = budgetTable.querySelectorAll('tbody tr');
+            
+            productRows.forEach((row, index) => {
+                if (index < productionTables.length) {
+                    const budgetCells = row.querySelectorAll('td');
+                    const productionTable = document.getElementById(productionTables[index]);
+                    
+                    if (productionTable) {
+                        const salesRow = productionTable.querySelector('tbody tr:first-child');
+                        const salesCells = salesRow.querySelectorAll('td');
+                        
+                        for (let i = 1; i <= 4; i++) {
+                            const budgetValue = parseCurrency(budgetCells[i].textContent);
+                            salesCells[i].textContent = budgetValue.toFixed(1);
+                        }
+                        
+                        calculateProductionBudget(productionTables[index]);
+                    }
+                }
+            });
+        }
+        
+        // Función para obtener el nombre del trimestre
+        function getQuarterName(quarterNumber) {
+            const quarters = {
+                1: 'Uno',
+                2: 'Dos',
+                3: 'Tres',
+                4: 'Cuatro'
+            };
+            return quarters[quarterNumber] || '';
+        }
+        
+        // Función para formatear números como moneda
+        function formatCurrency(value) {
+            if (isNaN(value) || value === '') return '$0,00';
+            const number = parseFloat(value);
+            return '$' + number.toLocaleString('es-ES', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+        
+        // Función para extraer el valor numérico de una cadena con formato de moneda
+        function parseCurrency(value) {
+            if (typeof value !== 'string') return value;
+            return parseFloat(value.replace(/[^0-9.,]+/g, '').replace(',', '.'));
+        }
+        
+        // Función para agregar una nueva tabla
+        function addTable() {
+            tableCounter++;
+            const tableId = `table${tableCounter}`;
+            const sectionClass = tableCounter % 4 === 0 ? 'sales-section' : 
+                                tableCounter % 4 === 1 ? 'costs-section' : 
+                                tableCounter % 4 === 2 ? 'other-section' : 'production-section';
+            
+            const newTableSection = document.createElement('div');
+            newTableSection.className = `table-section ${sectionClass}`;
+            newTableSection.setAttribute('data-table-number', tableCounter);
+            
+            newTableSection.innerHTML = `
+                <h2 class="section-header editable">Tabla ${tableCounter}: Nueva Tabla</h2>
+                
+                <div class="controls">
+                    <!-- Se eliminaron los botones de agregar/quitar filas -->
+                </div>
+                
+                <table id="${tableId}">
+                    <thead>
+                        <tr>
+                            <th class="editable">Columna 1</th>
+                            <th class="editable">Columna 2</th>
+                            <th class="editable">Columna 3</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="editable">Fila 1</td>
+                            <td class="editable">100</td>
+                            <td class="editable">200</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            
+            document.getElementById('tablesContainer').appendChild(newTableSection);
+            
+            newTableSection.querySelectorAll('.editable').forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+            });
+            
+            showAlert(`Tabla ${tableCounter} agregada correctamente`);
+            saveDataToLocalStorage();
+        }
+        
+        // Función para quitar la última tabla
+        function removeTable() {
+            const tablesContainer = document.getElementById('tablesContainer');
+            const tableSections = tablesContainer.querySelectorAll('.table-section');
+            
+            if (tableSections.length > 1) {
+                const lastTableNumber = tableSections[tableSections.length - 1].getAttribute('data-table-number');
+                tablesContainer.removeChild(tableSections[tableSections.length - 1]);
+                
+                updateTableNumbers();
+                
+                showAlert(`Tabla ${lastTableNumber} eliminada correctamente`);
+                saveDataToLocalStorage();
+            } else {
+                showAlert('No se puede eliminar la única tabla', 'error');
+            }
+        }
+        
+        // Función para manejar clics en celdas editables
+        function handleCellClick(event) {
+            const cell = event.target;
+            
+            if (cell.classList.contains('non-editable')) return;
+            if (cell === editingCell) return;
+            
+            if (editingCell) {
+                finishEditing();
+            }
+            
+            startEditing(cell);
+        }
+        
+        // Función para comenzar a editar una celda
+        function startEditing(cell) {
+            editingCell = cell;
+            let originalContent = cell.textContent;
+            
+            cell.setAttribute('data-original', originalContent);
+            
+            if (cell.classList.contains('percentage')) {
+                originalContent = originalContent.replace('%', '');
+            }
+            
+            cell.classList.add('editing');
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = originalContent;
+            input.style.width = '100%';
+            input.style.border = 'none';
+            input.style.background = 'transparent';
+            input.style.fontSize = 'inherit';
+            input.style.fontFamily = 'inherit';
+            input.style.textAlign = cell.classList.contains('percentage') ? 'right' : 'left';
+            
+            cell.textContent = '';
+            cell.appendChild(input);
+            
+            input.focus();
+            input.select();
+            
+            input.addEventListener('blur', finishEditing);
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    finishEditing();
+                } else if (e.key === 'Escape') {
+                    cancelEditing(originalContent);
+                }
+            });
+        }
+        
+        // Función para terminar la edición
+        function finishEditing() {
+            if (!editingCell) return;
+            
+            const input = editingCell.querySelector('input');
+            if (input) {
+                let newValue = input.value.trim();
+                
+                if (editingCell.classList.contains('percentage')) {
+                    if (isNaN(parseFloat(newValue)) && newValue !== '') {
+                        showAlert('Por favor ingrese un valor numérico válido', 'error');
+                        return;
+                    }
+                    
+                    newValue = newValue + '%';
+                    
+                    const table = editingCell.closest('table');
+                    if (table && table.id === 'distributionTable') {
+                        calculateBudget();
+                    }
+                } else if (editingCell.classList.contains('product-name')) {
+                    const oldName = editingCell.getAttribute('data-original');
+                    const rowId = editingCell.getAttribute('data-row-id');
+                    
+                    if (oldName !== newValue && rowId) {
+                        updateProductNameByRow(rowId, newValue);
+                    }
+                } else {
+                    const table = editingCell.closest('table');
+                    if (table && (table.id === 'projectedSalesTable' || table.id === 'inventoryTable' || 
+                                  table.id.includes('productionBudgetTable'))) {
+                        if (isNaN(parseFloat(newValue)) && newValue !== '') {
+                            showAlert('Por favor ingrese un valor numérico válido', 'error');
+                            return;
+                        }
+                    }
+                }
+                
+                editingCell.textContent = newValue;
+                
+                const table = editingCell.closest('table');
+                if (table) {
+                    if (table.id === 'projectedSalesTable' || table.id === 'distributionTable') {
+                        calculateBudget();
+                    } else if (table.id === 'inventoryTable') {
+                        updateProductionSales();
+                    } else if (table.id === 'productionBudgetTable1') {
+                        calculateProductionBudget('productionBudgetTable1');
+                    } else if (table.id === 'productionBudgetTable2') {
+                        calculateProductionBudget('productionBudgetTable2');
+                    } else if (table.id === 'productionBudgetTable3') {
+                        calculateProductionBudget('productionBudgetTable3');
+                    }
+                }
+            }
+            
+            editingCell.classList.remove('editing');
+            editingCell = null;
+            
+            saveDataToLocalStorage();
+        }
+        
+        // Función para cancelar la edición
+        function cancelEditing(originalContent) {
+            if (!editingCell) return;
+            
+            const savedOriginal = editingCell.getAttribute('data-original');
+            if (savedOriginal) {
+                editingCell.textContent = savedOriginal;
+            } else if (editingCell.classList.contains('percentage') && !originalContent.endsWith('%')) {
+                editingCell.textContent = originalContent + '%';
+            } else {
+                editingCell.textContent = originalContent;
+            }
+            
+            editingCell.classList.remove('editing');
+            editingCell = null;
+        }
+        
+        // Función para descargar el reporte en PDF
+        function downloadReport() {
+            const printContainer = document.createElement('div');
+            printContainer.className = 'print-version';
+            printContainer.style.width = '100%';
+            printContainer.style.padding = '20px';
+            printContainer.style.backgroundColor = 'white';
+            
+            const container = document.querySelector('.container').cloneNode(true);
+            
+            const controls = container.querySelectorAll('.controls, .global-controls, .download-btn, .logout-btn, #clearStorageBtn');
+            controls.forEach(control => control.remove());
+            
+            const editables = container.querySelectorAll('.editable');
+            editables.forEach(editable => {
+                editable.classList.remove('editable');
+                editable.style.cursor = 'default';
+            });
+            
+            printContainer.appendChild(container);
+            
+            printContainer.style.position = 'fixed';
+            printContainer.style.left = '-9999px';
+            printContainer.style.top = '0';
+            document.body.appendChild(printContainer);
+            
+            html2canvas(printContainer, {
+                scale: 2,
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgData = canvas.toDataURL('image/png');
+                
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                const imgWidth = canvas.width;
+                const imgHeight = canvas.height;
+                const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+                const imgX = (pdfWidth - imgWidth * ratio) / 2;
+                const imgY = 10;
+                
+                pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+                pdf.save('Reporte_Empresa_Los_Cachorros.pdf');
+                
+                document.body.removeChild(printContainer);
+                showAlert('Reporte descargado exitosamente');
+            }).catch(error => {
+                console.error('Error al generar PDF:', error);
+                showAlert('Error al generar el reporte', 'error');
+                document.body.removeChild(printContainer);
+            });
+        }
+        
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar sesión
+            if (!checkSession()) return;
+            
+            // Mostrar notificación de sesión
+            showSessionNotification();
+            
+            // Event listener para cerrar sesión
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            
+            // Cargar datos guardados al iniciar
+            loadDataFromLocalStorage();
+            
+            // Agregar event listeners a las celdas editables existentes
+            document.querySelectorAll('.editable').forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+            });
+            
+            // Botones globales
+            document.getElementById('addTableBtn').addEventListener('click', addTable);
+            document.getElementById('removeTableBtn').addEventListener('click', removeTable);
+            document.getElementById('clearStorageBtn').addEventListener('click', clearLocalStorage);
+            
+            // Botón de descarga
+            document.getElementById('downloadBtn').addEventListener('click', downloadReport);
+            
+            // Guardar datos cuando se cierre la página
+            window.addEventListener('beforeunload', saveDataToLocalStorage);
+        });
+    </script>
+</body>
+</html>
